@@ -4,7 +4,18 @@
 
 本仓库 fork 自 [decolua/9router](https://github.com/decolua/9router)（上游）。
 上游版本基线：**v0.5.40**（2026-07-20，commit `79918c78`）。
-最近同步：**v0.5.119**（2026-11-17，upstream/master `1855aa44`，68 个上游 commit，
+最近同步：**v0.5.123**（2026-12-02，upstream/master `5ae63d22`，35 个上游提交）。
+在 `CHANGELOG.md` 和 `open-sse/executors/default.js` 解决两处冲突。默认执行器保留
+fork 的 403 渠道重试、Responses 思考参数和超时处理，并接入上游的 Gemini 长输出续接。
+`master` 保持为纯上游镜像。`mine` 移除了上游的 REA allow 开关及其请求处理，保留客户端的安全提示。
+CommandCode 凭据导入限制和 OpenCode 代理账号隔离继续保留。
+
+14 个定向测试文件的 158 项测试全部通过。使用相同依赖和沙箱设置对比纯上游的完整离线测试，
+两边的 85 个失败断言和 5 个未完成的测试文件相同（排除 `real/` 和 `*.live.test.js`）。
+NVIDIA 的 9 项测试另用 Node test runner 通过。别名和 OAuth URL 快照通过，provider 快照中的
+`qwencloud.transports` 差异两边一致。生产构建使用缓存的 Inter 字体通过。
+
+上一次同步：**v0.5.119**（2026-11-17，upstream/master `1855aa44`，68 个上游 commit，
 fast-forward master + merge 进 mine）。4 处冲突均保留双方所需行为：`CHANGELOG.md`、
 `config/runtimeConfig.js`（Responses 200 秒预算 + 上游连接池配置）、
 `executors/default.js`（Responses reasoning 转换 + 上游非流式 stream_options 清理）、
@@ -23,7 +34,7 @@ provider 快照的 NVIDIA timeout、SenseNova 和 Runcrate 三处差异在纯 ma
 生产构建 `npm run build` 通过，使用独立 DATA_DIR 与 `.next-cli-build` 输出目录验证。
 既有用量统计 `byApiKey` 属性名包含完整 API Key 的问题仍由 `security-audit.test.js` 报告。
 
-上一次同步：**v0.5.112**（2026-11-01，upstream/master `1fe586bb`，257 个上游 commit，
+此前同步：**v0.5.112**（2026-11-01，upstream/master `1fe586bb`，257 个上游 commit，
 fast-forward master + merge 进 mine）。合并前先移除了 fork 自研的 qoder-cn（上游
 v0.5.85 已自带同 id 实现，见下方「Qoder CN」节），冲突因此从 13 个降到 2 个，均为双保留：
 `executors/codex.js`（上游新增 `x-openai-internal-codex-responses-lite` 头 + 当时 fork 的
@@ -54,6 +65,7 @@ hiyo 等）能通过 9router 代理，为此加了 `simulateCodex` 开关。上�
 | CLI 打包隔离 | `cli/scripts/build-cli.js` | 复制 standalone 时排除 `.build-home`，避免夹带构建期间生成的数据库和机器标识 |
 | CommandCode 本机凭据导入保护 | `src/dashboardGuard.js`、`tests/unit/dashboard-guard.test.js` | 与 Cursor/Kiro/Zed 导入一致，限制本地访问并强制校验会话或受信 CLI token，禁用 Dashboard 登录也不能免认证读取本机密钥 |
 | OpenCode 代理账号隔离 | `open-sse/services/opencodeTlsClient.js`、`tests/unit/opencode-wreq-proxy-routing.test.js` | 同地址不同账号/密码使用独立会话；私有缓存键取完整代理 URL 的 SHA-256，展示标识始终移除凭据 |
+| 保留客户端安全提示 | `open-sse/handlers/chatCore.js`、`src/sse/handlers/chat.js`、Token Saver 页面 | `mine` 省略主动剥离客户端安全提示的 REA allow 开关及请求处理 |
 | 文档 | `FORK.md`、`CLAUDE.md` 顶部 fork 规则、`AGENTS.md`（→ `CLAUDE.md` 软链接） | |
 
 ## Codex 客户端模拟（改用上游 Custom Headers）
